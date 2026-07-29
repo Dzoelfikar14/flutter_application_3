@@ -5,7 +5,7 @@ class ProdukForm extends StatefulWidget {
   const ProdukForm({Key? key}) : super(key: key);
 
   @override
-  _ProdukFormState createState() => _ProdukFormState();
+  State<ProdukForm> createState() => _ProdukFormState();
 }
 
 class _ProdukFormState extends State<ProdukForm> {
@@ -14,61 +14,77 @@ class _ProdukFormState extends State<ProdukForm> {
   final _hargaProdukTextboxController = TextEditingController();
 
   @override
+  void dispose() {
+    _kodeProdukTextboxController.dispose();
+    _namaProdukTextboxController.dispose();
+    _hargaProdukTextboxController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Form Produk'),
       ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _textboxKodeProduk(),
-            _textboxNamaProduk(),
-            _textboxHargaProduk(),
-            _tombolSimpan()
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              _textboxKodeProduk(),
+              const SizedBox(height: 12.0),
+              _textboxNamaProduk(),
+              const SizedBox(height: 12.0),
+              _textboxHargaProduk(),
+              const SizedBox(height: 20.0),
+              _tombolSimpan(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  _textboxKodeProduk() {
+  Widget _textboxKodeProduk() {
     return TextField(
       decoration: const InputDecoration(labelText: "Kode Produk"),
       controller: _kodeProdukTextboxController,
     );
   }
 
-  _textboxNamaProduk() {
+  Widget _textboxNamaProduk() {
     return TextField(
       decoration: const InputDecoration(labelText: "Nama Produk"),
       controller: _namaProdukTextboxController,
     );
   }
 
-  _textboxHargaProduk() {
+  Widget _textboxHargaProduk() {
     return TextField(
       decoration: const InputDecoration(labelText: "Harga"),
+      keyboardType: TextInputType.number,
       controller: _hargaProdukTextboxController,
     );
   }
 
-  _tombolSimpan() {
+  Widget _tombolSimpan() {
     return ElevatedButton(
       onPressed: () {
         String kodeProduk = _kodeProdukTextboxController.text;
         String namaProduk = _namaProdukTextboxController.text;
-        int harga = int.parse(
-            _hargaProdukTextboxController.text); // parsing dari String ke int
+        int harga = int.tryParse(_hargaProdukTextboxController.text) ?? 0;
 
-        // Pindah ke halaman Produk Detail dan mengirim data
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (context) => ProdukDetail(
-            kodeProduk: kodeProduk,
-            namaProduk: namaProduk,
-            harga: harga,
+        // Berpindah ke halaman ProdukDetail membawa data yang diinputkan
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ProdukDetail(
+              kodeProduk: kodeProduk,
+              namaProduk: namaProduk,
+              harga: harga,
+            ),
           ),
-        ));
+        );
       },
       child: const Text('Simpan'),
     );
